@@ -10,7 +10,7 @@
 | ORM | Spring Data JPA + Hibernate |
 | Validation | Jakarta Bean Validation (`@Valid`) |
 | Boilerplate | Lombok (`@Data`, `@Builder`, `@Slf4j`, etc.) |
-| Auth | JWT (jjwt 0.12.x) |
+| Auth | JWT (jjwt 0.12.x) with Spring Security |
 | Real-time | STOMP over WebSocket |
 | API style | RESTful, versioned under `/api/v1` |
 
@@ -24,6 +24,7 @@ com.marakicode.lingo
 ├── config/
 │   ├── WebSocketConfig.java
 │   ├── SecurityConfig.java
+│   ├── JpaAuditingConfig.java
 │   └── JwtConfig.java
 ├── auth/
 │   ├── JwtTokenProvider.java
@@ -35,6 +36,8 @@ com.marakicode.lingo
 │   └── dto/AuthResponse.java
 ├── user/
 │   ├── User.java
+│   ├── Role.java                        # Enum: USER, ADMIN, MODERATOR
+│   ├── Permission.java                  # Enum or class for granular permissions
 │   ├── UserRepository.java
 │   ├── UserService.java
 │   ├── UserController.java
@@ -64,33 +67,95 @@ com.marakicode.lingo
 
 ---
 
+## Phase 1: Project Configuration & Authentication (Current)
+
+**Goal:** Set up the project skeleton, database, and full auth flow.
+
+### Steps
+1. **Dependencies** — Update `build.gradle.kts` with Lombok, websocket, security, data-jpa, validation, jjwt, flyway
+2. **Config** — `application.yaml` with datasource, JPA (ddl-auto: validate), Flyway, JWT (secret + expiry), server port
+3. **Flyway** — Create `V1__init.sql` with users table (including role, profile fields), plus role/permission infrastructure
+4. **Common infrastructure** — `ApiResponse<T>`, `ErrorResponse`, `GlobalExceptionHandler`
+5. **JWT auth** — `JwtTokenProvider`, `JwtAuthenticationFilter`, `SecurityConfig`
+6. **User entity** — `User` with role, profile fields (display_name, bio, avatar, native/learning languages)
+7. **Auth endpoints** — `POST /api/v1/auth/register`, `POST /api/v1/auth/login`
+8. **Test** — Verify register, login, JWT validation, protected endpoints
+
+### Database Tables (V1)
+- `users` — id, username, email, password_hash, display_name, role, bio, avatar_url, native_language, learning_language, created_at, updated_at
+
+---
+
+## Phase 2: User Management
+
+**Goal:** Deep user profiles, RBAC, ownerships, permissions.
+
+### Steps
+1. **RBAC infrastructure** — Roles (USER, ADMIN, MODERATOR) + granular permissions
+2. **Ownership model** — Ownership checks on resources (users own their profile, conversations they're in, etc.)
+3. **Profile depth** — Additional profile fields, language preferences, account settings
+4. **User endpoints** — `GET/PUT /api/v1/users/me`, `GET /api/v1/users/{id}`, `GET /api/v1/users/search`, admin endpoints
+5. **Permission checks** — `@PreAuthorize` annotations, custom permission evaluators
+6. **Test** — Full user management module tests
+
+### Database Tables (V2)
+- `roles` — id, name, description
+- `permissions` — id, name, description
+- `role_permissions` — role_id, permission_id
+- `user_roles` — user_id, role_id
+
+---
+
+## Phase 3: Chat Module
+
+**Goal:** 1-on-1 and group chat with REST + WebSocket.
+
+### Steps
+1. **Chat entities** — `Conversation`, `ConversationParticipant`, `Message`
+2. **Conversation service** — Create (idempotent for 1-on-1), list, get details, delete
+3. **Message service** — Send, fetch history (paginated), mark read
+4. **REST endpoints** — CRUD conversations, message history
+5. **WebSocket config** — `/ws` endpoint, STOMP broker
+6. **STOMP handlers** — Real-time message delivery, typing indicators, read receipts
+7. **JWT on WS connect** — Channel interceptor for STOMP CONNECT
+8. **Group chat** — Multi-participant conversations
+9. **Test** — REST + WebSocket messaging flow
+
+### Database Tables (V3)
+- `conversations` — id, type (ONE_ON_ONE, GROUP), name (for groups), created_at, updated_at
+- `conversation_participants` — id, conversation_id, user_id, role (OWNER, ADMIN, MEMBER), joined_at, last_read_at
+- `messages` — id, conversation_id, sender_id, content, created_at, edited_at
+
+---
+
+## Phase 4: TBD
+
+---
+
 ## REST Endpoints
 
 ### Auth (no auth required)
-
 | Method | Path | Status | Description |
 |---|---|---|---|
 | `POST` | `/api/v1/auth/register` | 201 | Create account, return JWT |
 | `POST` | `/api/v1/auth/login` | 200 | Authenticate, return JWT |
 
 ### Users (auth required)
-
 | Method | Path | Status | Description |
 |---|---|---|---|
 | `GET` | `/api/v1/users/me` | 200 | Current user profile |
-| `PUT` | `/api/v1/users/me` | 200 | Update display name, languages, bio, avatar |
+| `PUT` | `/api/v1/users/me` | 200 | Update profile |
 | `GET` | `/api/v1/users/{id}` | 200 / 404 | Get user by ID |
-| `GET` | `/api/v1/users/search?q=` | 200 | Search users by display_name/username (paginated) |
+| `GET` | `/api/v1/users/search?q=` | 200 | Search users (paginated) |
 
 ### Conversations (auth required)
-
 | Method | Path | Status | Description |
 |---|---|---|---|
-| `GET` | `/api/v1/conversations` | 200 | List user's conversations (paginated, with last message + unread count) |
-| `POST` | `/api/v1/conversations` | 201 | Create 1-on-1 conversation (idempotent — returns existing if any) |
-| `GET` | `/api/v1/conversations/{id}` | 200 / 404 | Conversation details + participants |
-| `GET` | `/api/v1/conversations/{id}/messages` | 200 | Message history (paginated, newest first) |
-| `DELETE` | `/api/v1/conversations/{id}` | 204 | Soft-delete conversation |
+| `GET` | `/api/v1/conversations` | 200 | List user's conversations (paginated, last message + unread count) |
+| `POST` | `/api/v1/conversations` | 201 | Create conversation (idempotent for 1-on-1) |
+| `GET` | `/api/v1/conversations/{id}` | 200 / 404 | Details + participants |
+| `GET` | `/api/v1/conversations/{id}/messages` | 200 | Message history (paginated) |
+| `DELETE` | `/api/v1/conversations/{id}` | 204 | Delete conversation |
 
 ---
 
@@ -98,64 +163,15 @@ com.marakicode.lingo
 
 | Direction | Destination | Payload | Purpose |
 |---|---|---|---|
-| Client → | `CONNECT` | — | JWT auth via `Authorization` header in `STOMP CONNECT` frame |
+| Client → | `CONNECT` | — | JWT auth via `Authorization` header |
 | Client → | `/app/chat.send` | `{conversationId, content}` | Persist + broadcast message |
 | Client → | `/app/chat.typing` | `{conversationId, userId}` | Broadcast typing indicator |
-| Client → | `/app/chat.read` | `{conversationId, userId}` | Mark messages as read, broadcast receipt |
-| ← Server | `/topic/conversations/{id}` | `MessageResponse` | New message delivered to participants |
-| ← Server | `/topic/conversations/{id}/typing` | `{userId, displayName}` | Typing indicator to participants |
-| ← Server | `/topic/conversations/{id}/read` | `{userId, readAt}` | Read receipt to participants |
+| Client → | `/app/chat.read` | `{conversationId, userId}` | Mark read, broadcast receipt |
+| ← Server | `/topic/conversations/{id}` | `MessageResponse` | New message to participants |
+| ← Server | `/topic/conversations/{id}/typing` | `{userId, displayName}` | Typing indicator |
+| ← Server | `/topic/conversations/{id}/read` | `{userId, readAt}` | Read receipt |
 
 WebSocket endpoint: `/ws`
-
----
-
-## Flyway Migration (`V1__init.sql`)
-
-```sql
-CREATE TABLE users (
-    id BIGSERIAL PRIMARY KEY,
-    username VARCHAR(50) NOT NULL UNIQUE,
-    email VARCHAR(255) NOT NULL UNIQUE,
-    password_hash VARCHAR(255) NOT NULL,
-    display_name VARCHAR(100) NOT NULL,
-    native_language VARCHAR(50),
-    learning_language VARCHAR(50),
-    bio TEXT,
-    avatar_url VARCHAR(255),
-    created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
-    updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW()
-);
-
-CREATE TABLE conversations (
-    id BIGSERIAL PRIMARY KEY,
-    created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
-    updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW()
-);
-
-CREATE TABLE conversation_participants (
-    id BIGSERIAL PRIMARY KEY,
-    conversation_id BIGINT NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
-    user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    joined_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
-    last_read_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
-    UNIQUE (conversation_id, user_id)
-);
-
-CREATE TABLE messages (
-    id BIGSERIAL PRIMARY KEY,
-    conversation_id BIGINT NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
-    sender_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    content TEXT NOT NULL,
-    created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
-    edited_at TIMESTAMP WITH TIME ZONE,
-    CONSTRAINT fk_conversation FOREIGN KEY (conversation_id) REFERENCES conversations(id) ON DELETE CASCADE,
-    CONSTRAINT fk_sender FOREIGN KEY (sender_id) REFERENCES users(id) ON DELETE CASCADE
-);
-
-CREATE INDEX idx_messages_conversation_created ON messages(conversation_id, created_at DESC);
-CREATE INDEX idx_conversation_participants_user ON conversation_participants(user_id);
-```
 
 ---
 
@@ -173,21 +189,3 @@ CREATE INDEX idx_conversation_participants_user ON conversation_participants(use
   ]
 }
 ```
-
----
-
-## Implementation Order
-
-| Step | What | Details |
-|---|---|---|
-| 1 | **Dependencies** | Update `build.gradle.kts` with Lombok (annotation processor), websocket, security, data-jpa, validation, jjwt, flyway |
-| 2 | **Config** | `application.yaml` with datasource, JPA (ddl-auto: validate), Flyway, JWT, server port |
-| 3 | **Flyway** | Create `V1__init.sql` |
-| 4 | **JWT Auth** | `JwtTokenProvider`, `JwtAuthenticationFilter`, `SecurityConfig` |
-| 5 | **User domain** | `User` entity, `UserRepository`, `UserService`, `UserController` |
-| 6 | **Auth controller** | `AuthController` + `AuthService` (register, login) |
-| 7 | **Chat domain** | `Conversation`, `ConversationParticipant`, `Message` entities, repositories |
-| 8 | **Chat service + REST** | `ConversationService` + `ChatController` |
-| 9 | **WebSocket** | `WebSocketConfig`, `ChatWebSocketController`, JWT interceptor |
-| 10 | **Error handling** | `GlobalExceptionHandler`, `ErrorResponse`, `ApiResponse` |
-| 11 | **Verify** | Build + run; test auth, REST, STOMP |
