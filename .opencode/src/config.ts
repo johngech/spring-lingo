@@ -31,10 +31,17 @@ function loadConfigFile(projectRoot: string): Partial<FrameworkConfig> {
 export function resolveConfig(overrides?: Partial<FrameworkConfig>): FrameworkConfig {
   const projectRoot = overrides?.projectRoot ?? findProjectRoot(process.cwd());
 
+  // Check if agents exist in .opencode/agents (relative to project root)
+  const opencodeAgentsDir = resolve(projectRoot, '.opencode', 'agents');
+  const rootAgentsDir = resolve(projectRoot, '.agents');
+  
+  const agentsDir = existsSync(opencodeAgentsDir) ? '.opencode/agents' : 
+                    existsSync(rootAgentsDir) ? '.agents' : '.opencode/agents';
+
   const defaults: FrameworkConfig = {
     projectRoot,
-    agentsDir: '../.agents',
-    contextDir: '../.context',
+    agentsDir,
+    contextDir: '.context',
     llm: {
       model: 'gpt-4',
       apiKey: process.env.OPENAI_API_KEY,

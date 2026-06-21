@@ -8,9 +8,7 @@ describe('ContextLoader', () => {
   let contextLoader: ContextLoader;
 
   beforeEach(() => {
-    config = resolveConfig({
-      projectRoot: process.cwd(),
-    });
+    config = resolveConfig();
     contextLoader = new ContextLoader(config);
   });
 

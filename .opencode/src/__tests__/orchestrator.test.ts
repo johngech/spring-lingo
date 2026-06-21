@@ -8,7 +8,6 @@ describe('Orchestrator', () => {
 
   beforeEach(() => {
     config = resolveConfig({
-      projectRoot: process.cwd(),
       approval: {
         mode: 'auto', // Auto-approve for tests
         timeout: 5000,
@@ -48,7 +47,6 @@ describe('Orchestrator', () => {
 
     it('should handle delegation depth limit', async () => {
       const deepConfig = resolveConfig({
-        projectRoot: process.cwd(),
         orchestrator: {
           maxDelegationDepth: 0,
           maxRetries: 3,
