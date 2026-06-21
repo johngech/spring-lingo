@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "skills": {
+    "spring-boot-engineer": {
+      "source": "Jeffallan/claude-skills",
+      "sourceType": "github",
+      "skillPath": "skills/spring-boot-engineer/SKILL.md",
+      "computedHash": "ed065f5db45afe9dc2739cff713927d0b6b6ad3e667bdf7b40340d1a5543bb0f"
+    },
+    "spring-microservices-architect": {
+      "source": "jaykumarpatil/commerce",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/spring-microservices-architect/SKILL.md",
+      "computedHash": "d6623294ae7df072ed55dadd3b43247e577288024f297f439d5cbe3cfde726cb"
+    }
+  }
+}

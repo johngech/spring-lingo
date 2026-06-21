@@ -1,4 +1,11 @@
 package com.marakicode.lingo.auth;
 
-public record AuthUser(Long userId) {
+import java.security.Principal;
+
+public record AuthUser(Long userId) implements Principal {
+
+    @Override
+    public String getName() {
+        return userId.toString();
+    }
 }
