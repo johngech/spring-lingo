@@ -1,4 +1,5 @@
 import { exec, spawn } from 'child_process';
+import { existsSync } from 'fs';
 import { promisify } from 'util';
 import type { ToolResult, FrameworkConfig } from './types.js';
 import { ApprovalGate } from './approval-gate.js';
@@ -141,7 +142,6 @@ export class TerminalTools {
 
     // Check for Gradle wrapper existence
     if (command.startsWith('./gradlew')) {
-      const { existsSync } = require('fs');
       const wrapperPath = `${this.config.projectRoot}/gradlew`;
       if (!existsSync(wrapperPath)) {
         return {

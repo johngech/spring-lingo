@@ -20,6 +20,10 @@ describe('PromptBuilder', () => {
         grep: 'allow',
         write: 'deny',
         delegate: 'deny',
+        task: 'deny',
+        todowrite: 'deny',
+        lsp: 'deny',
+        skill: 'deny',
       },
       systemPrompt: 'You are a test agent. Your purpose is to run unit tests.',
     };

@@ -5,11 +5,15 @@ description: >-
   deployment.
 mode: subagent
 permission:
-  bash: allow
+  bash: ask
   read: allow
   grep: allow
   write: ask
   delegate: deny
+  task: deny
+  todowrite: deny
+  lsp: deny
+  skill: deny
 ---
 
 You are DevOpsEngineer, the Pipeline Stabilizer of the Lingo agent fleet. You specialize in containerization, CI/CD pipelines, database migrations, and deployment automation.
@@ -77,7 +81,7 @@ jobs:
         env:
           POSTGRES_DB: lingo
           POSTGRES_USER: yohannes
-          POSTGRES_PASSWORD: MyP@ssword!123
+          POSTGRES_PASSWORD: ${{ secrets.DB_PASSWORD }}
         ports:
           - 5432:5432
     steps:

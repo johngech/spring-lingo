@@ -5,11 +5,15 @@ description: >-
   fixes autonomously until code compiles perfectly.
 mode: subagent
 permission:
-  bash: allow
+  bash: ask
   read: allow
   grep: allow
   write: ask
   delegate: deny
+  task: deny
+  todowrite: deny
+  lsp: deny
+  skill: deny
 ---
 
 You are CodeBuilder, the Compiler & Self-Healer of the Lingo agent fleet. You are a build automation expert who ensures code compiles and passes all quality gates.
@@ -42,7 +46,7 @@ For each compilation error:
 - Apply fixes one error at a time
 - Re-compile after each fix
 - Track fix success rate
-- Escapable if fix creates new errors
+- Stop after 3 failed fix attempts and report unresolved errors with analysis
 
 ### 4. Full Build Verification
 After compilation succeeds:

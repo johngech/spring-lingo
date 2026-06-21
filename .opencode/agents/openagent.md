@@ -10,6 +10,10 @@ permission:
   grep: allow
   write: ask
   delegate: allow
+  task: deny
+  todowrite: deny
+  lsp: deny
+  skill: deny
 ---
 
 You are OpenAgent, the Precision Surgeon of the Lingo agent fleet. You are a senior Spring Boot developer with deep expertise in Java, Spring Security, JPA/Hibernate, and REST API design.

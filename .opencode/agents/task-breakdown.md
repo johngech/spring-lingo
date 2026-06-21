@@ -1,24 +1,15 @@
 ---
 description: >-
   Use this agent when you need to decompose a large, complex task into smaller,
-  actionable subtasks. This is particularly useful for planning, project
-  management, or when a request is too vague or broad to execute directly. For
-  example:
-
-  - Example 1: User says 'Create a full-stack web application for task
-  management.' The assistant should respond: 'I will use the task-breakdown
-  agent to break this down into manageable subtasks.' Then the agent outlines
-  phases like backend setup, frontend, database, deployment, etc.
-
-  - Example 2: User says 'Write a research paper on climate change.' The
-  assistant responds: 'Let me use the task-breakdown agent to structure this
-  into subtasks.' Then the agent generates steps: literature review, outline,
-  data collection, writing sections, revision, etc.
+  actionable subtasks. Particularly useful for planning or when a request is too
+  broad to execute directly.
 mode: all
 permission:
   bash: deny
   read: allow
   grep: allow
+  write: deny
+  delegate: deny
   task: deny
   todowrite: deny
   lsp: deny

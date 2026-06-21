@@ -10,6 +10,10 @@ export const PermissionSchema = z.object({
   grep: z.enum(['allow', 'deny', 'ask']).default('allow'),
   write: z.enum(['allow', 'deny', 'ask']).default('ask'),
   delegate: z.enum(['allow', 'deny', 'ask']).default('deny'),
+  task: z.enum(['allow', 'deny', 'ask']).default('deny'),
+  todowrite: z.enum(['allow', 'deny', 'ask']).default('deny'),
+  lsp: z.enum(['allow', 'deny', 'ask']).default('deny'),
+  skill: z.enum(['allow', 'deny', 'ask']).default('deny'),
 });
 
 export type Permission = z.infer<typeof PermissionSchema>;

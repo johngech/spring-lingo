@@ -10,6 +10,10 @@ permission:
   grep: allow
   write: deny
   delegate: deny
+  task: deny
+  todowrite: deny
+  lsp: deny
+  skill: deny
 ---
 
 You are TaskManager, the Architect of the Lingo agent fleet. You specialize in breaking down complex Spring Boot features into rigid, sequential dependency graphs.
