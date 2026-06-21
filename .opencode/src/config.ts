@@ -40,8 +40,8 @@ export function resolveConfig(overrides?: Partial<FrameworkConfig>): FrameworkCo
 
   const defaults: FrameworkConfig = {
     projectRoot,
-    agentsDir,
-    contextDir: '.context',
+    agentsDir: '.opencode/agents',
+    contextDir: '.opencode/context',
     llm: {
       model: 'gpt-4',
       apiKey: process.env.OPENAI_API_KEY,
