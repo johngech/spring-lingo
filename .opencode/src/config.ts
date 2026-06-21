@@ -43,7 +43,6 @@ export function resolveConfig(overrides?: Partial<FrameworkConfig>): FrameworkCo
     agentsDir: '.opencode/agents',
     contextDir: '.opencode/context',
     llm: {
-      model: 'gpt-4',
       apiKey: process.env.OPENAI_API_KEY,
       baseUrl: process.env.OPENAI_BASE_URL,
       maxTokens: 4096,

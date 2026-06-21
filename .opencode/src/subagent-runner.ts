@@ -14,7 +14,7 @@ const logger = getLogger();
 
 export interface LlmClient {
   chat(params: {
-    model: string;
+    model?: string;
     messages: LlmMessage[];
     tools?: ToolDefinition[];
     maxTokens?: number;
@@ -73,7 +73,6 @@ export class SubagentRunner {
 
     try {
       const response = await this.llmClient.chat({
-        model: this.config.llm.model,
         messages: this.promptBuilder.buildMessages(promptContext, messages.map(m => ({ content: m.content, role: m.role as 'user' }))),
         tools,
         maxTokens: this.config.llm.maxTokens,

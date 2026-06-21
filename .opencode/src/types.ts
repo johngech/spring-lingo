@@ -225,7 +225,6 @@ export const FrameworkConfigSchema = z.object({
   agentsDir: z.string().default('.agents'),
   contextDir: z.string().default('.context'),
   llm: z.object({
-    model: z.string().default('gpt-4'),
     apiKey: z.string().optional(),
     baseUrl: z.string().optional(),
     maxTokens: z.number().default(4096),
