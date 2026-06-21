@@ -15,6 +15,10 @@ import java.time.Instant;
 @Entity
 @Table(name = "users")
 @EntityListeners(AuditingEntityListener.class)
+@NamedEntityGraph(name = "User.withProfileAndRole", attributeNodes = {
+        @NamedAttributeNode("profile"),
+        @NamedAttributeNode("role")
+})
 public class User {
 
     @Id
@@ -34,7 +38,7 @@ public class User {
     @JoinColumn(name = "role_id", nullable = false)
     private Role role;
 
-    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToOne(mappedBy = "user", cascade = {CascadeType.PERSIST, CascadeType.REMOVE}, orphanRemoval = true)
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
     private Profile profile;

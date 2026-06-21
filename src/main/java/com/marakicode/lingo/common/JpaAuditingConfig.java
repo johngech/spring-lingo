@@ -1,4 +1,4 @@
-package com.marakicode.lingo.auth;
+package com.marakicode.lingo.common;
 
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.jpa.repository.config.EnableJpaAuditing;

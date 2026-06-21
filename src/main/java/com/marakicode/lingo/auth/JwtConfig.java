@@ -1,7 +1,9 @@
 package com.marakicode.lingo.auth;
 
 import io.jsonwebtoken.security.Keys;
+import lombok.AccessLevel;
 import lombok.Data;
+import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Configuration;
 
@@ -15,7 +17,13 @@ public class JwtConfig {
     private long accessTokenExpiration;
     private long refreshTokenExpiration;
 
+    @Setter(AccessLevel.NONE)
+    private SecretKey cachedSecretKey;
+
     public SecretKey getSecretKey() {
-        return Keys.hmacShaKeyFor(secretKey.getBytes());
+        if (cachedSecretKey == null) {
+            cachedSecretKey = Keys.hmacShaKeyFor(secretKey.getBytes());
+        }
+        return cachedSecretKey;
     }
 }

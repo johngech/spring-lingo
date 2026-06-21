@@ -3,7 +3,7 @@ spring:
     name: lingo
 
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/postgres}
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/lingo}
     username: ${DB_USERNAME:yohannes}
     password: ${DB_PASSWORD:MyP@ssword!123}
 

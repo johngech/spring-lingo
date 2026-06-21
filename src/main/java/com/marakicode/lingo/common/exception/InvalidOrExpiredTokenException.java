@@ -1,4 +1,4 @@
-package com.marakicode.lingo.auth;
+package com.marakicode.lingo.common.exception;
 
 public class InvalidOrExpiredTokenException extends RuntimeException {
     public InvalidOrExpiredTokenException() {

@@ -52,9 +52,13 @@ dependencies {
     compileOnly("org.projectlombok:lombok")
     annotationProcessor("org.projectlombok:lombok")
     
+    // MapStruct for DTO mapping
+    implementation("org.mapstruct:mapstruct:1.5.5.Final")
+    annotationProcessor("org.mapstruct:mapstruct-processor:1.5.5.Final")
+    
     runtimeOnly("org.postgresql:postgresql")
     developmentOnly("org.springframework.boot:spring-boot-devtools")
-
+    
     testImplementation("org.springframework.boot:spring-boot-starter-test")
     testImplementation("org.springframework.security:spring-security-test")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
@@ -63,8 +67,8 @@ dependencies {
 
 flyway {
     driver = "org.postgresql.Driver"
-    url = project.findProperty("DB_URL")?.toString() ?: "jdbc:postgresql://localhost:5432/postgres"
-    user = project.findProperty("DB_USERNAME")?.toString() ?: "yohannes"
+    url = project.findProperty("DB_URL")?.toString() ?: "jdbc:postgresql://localhost:5432/lingo"
+    user = project.findProperty("DB_USERNAME")?.toString() ?: "postgres"
     password = project.findProperty("DB_PASSWORD")?.toString() ?: "MyP@ssword!123"
     locations = arrayOf("filesystem:src/main/resources/db/migration")
     baselineOnMigrate = true

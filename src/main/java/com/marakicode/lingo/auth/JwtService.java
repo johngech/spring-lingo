@@ -27,6 +27,7 @@ public class JwtService {
                 .subject(user.getId().toString())
                 .add("email", user.getEmail())
                 .add("username", user.getUsername())
+                .add("role", user.getRole().getName())
                 .issuedAt(new Date())
                 .expiration(new Date(System.currentTimeMillis() + tokenExpiration * 1000))
                 .build();

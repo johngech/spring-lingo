@@ -4,6 +4,7 @@ import com.marakicode.lingo.auth.dto.JwtResponse;
 import com.marakicode.lingo.auth.dto.LoginRequest;
 import com.marakicode.lingo.auth.dto.RegisterRequest;
 import com.marakicode.lingo.common.dto.ApiResponse;
+import com.marakicode.lingo.common.exception.InvalidOrExpiredTokenException;
 import com.marakicode.lingo.user.dto.UserProfile;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;

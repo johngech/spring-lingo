@@ -4,15 +4,17 @@ import com.marakicode.lingo.auth.dto.JwtResponse;
 import com.marakicode.lingo.auth.dto.LoginRequest;
 import com.marakicode.lingo.auth.dto.RegisterRequest;
 import com.marakicode.lingo.common.exception.BadRequestException;
+import com.marakicode.lingo.common.exception.InvalidOrExpiredTokenException;
+import com.marakicode.lingo.common.exception.UserNotFoundException;
 import com.marakicode.lingo.user.Profile;
-import com.marakicode.lingo.user.Role;
 import com.marakicode.lingo.user.RoleRepository;
 import com.marakicode.lingo.user.User;
 import com.marakicode.lingo.user.UserRepository;
 import com.marakicode.lingo.user.dto.UserProfile;
-import jakarta.servlet.http.Cookie;
+import com.marakicode.lingo.user.mapper.UserMapper;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.AllArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -44,22 +46,25 @@ public class AuthService {
         var userRole = roleRepository.findByName("USER")
                 .orElseThrow(() -> new RuntimeException("Default role not found"));
 
+        var profile = Profile.builder()
+                .firstName(request.getFirstName())
+                .lastName(request.getLastName())
+                .build();
+
         var user = User.builder()
                 .username(request.getUsername())
                 .email(request.getEmail())
                 .passwordHash(passwordEncoder.encode(request.getPassword()))
                 .role(userRole)
+                .profile(profile)
                 .build();
+        profile.setUser(user);
 
-        user = userRepository.save(user);
-
-        var profile = Profile.builder()
-                .user(user)
-                .firstName(request.getFirstName())
-                .lastName(request.getLastName())
-                .build();
-
-        user.setProfile(profile);
+        try {
+            user = userRepository.save(user);
+        } catch (DataIntegrityViolationException ex) {
+            throw new BadRequestException("Username or email is already taken");
+        }
 
         var accessToken = jwtService.generateAccessToken(user);
         var refreshToken = jwtService.generateRefreshToken(user);
@@ -77,7 +82,7 @@ public class AuthService {
                 )
         );
 
-        var user = userRepository.findByUsernameOrEmail(request.getUsernameOrEmail(), request.getUsernameOrEmail())
+        var user = userRepository.findByUsernameOrEmail(request.getUsernameOrEmail())
                 .orElseThrow(UserNotFoundException::new);
 
         var accessToken = jwtService.generateAccessToken(user);
@@ -89,11 +94,7 @@ public class AuthService {
     }
 
     public UserProfile me() {
-        var user = getCurrentUser();
-        if (user == null) {
-            throw new UserNotFoundException();
-        }
-        return userMapper.toDto(user);
+        return userMapper.toDto(getCurrentUser());
     }
 
     public JwtResponse refresh(String token) {
@@ -109,16 +110,16 @@ public class AuthService {
 
     public User getCurrentUser() {
         var auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth == null) return null;
-        var userId = ((AuthUser) auth.getPrincipal()).userId();
-        return userRepository.findById(userId).orElse(null);
+        if (auth == null || !(auth.getPrincipal() instanceof AuthUser authUser)) {
+            throw new UserNotFoundException();
+        }
+        return userRepository.findById(authUser.userId())
+                .orElseThrow(UserNotFoundException::new);
     }
 
     private void setRefreshCookie(HttpServletResponse response, String refreshToken) {
-        var cookie = new Cookie("refreshToken", refreshToken);
-        cookie.setPath("/api/v1/auth/refresh");
-        cookie.setHttpOnly(true);
-        cookie.setMaxAge((int) jwtConfig.getRefreshTokenExpiration());
-        response.addCookie(cookie);
+        response.addHeader("Set-Cookie",
+                String.format("refreshToken=%s; Path=/api/v1/auth/refresh; HttpOnly; Secure; SameSite=Strict; Max-Age=%d",
+                        refreshToken, jwtConfig.getRefreshTokenExpiration()));
     }
 }
